@@ -55,7 +55,17 @@ def update(frame):
     # Only print tremor piece on screen once per second using this if-statement
     if frame % 20 == 0 and len(buf_mag) >= 100:
         tremor_hz = analyze_tremor(list(buf_mag), sample_rate)
-        print(f"Tremor frequency: {tremor_hz:.2f} Hz")
+
+        if 8 <= tremor_hz <= 12:
+            label = "physiological range"
+        elif 4 <= tremor_hz <= 6:
+            label = "possible Parkinsonian range"
+        elif 4 <= tremor_hz <= 9:
+            label = "possible essential tremor range"
+        else:
+            label = "outside typical tremor bands"
+
+        print(f"Tremor frequency: {tremor_hz:.2f} Hz ({label})")
         
     return line_x, line_y, line_z
 
