@@ -11,6 +11,8 @@ buf_x = deque(maxlen=300)
 buf_y = deque(maxlen=300)
 buf_z = deque(maxlen=300)
 
+buf_mag = deque(maxlen=300) # holds deque of total amount of acceleration, in all directions
+
 sample_rate = 100
 
 # read line -> parse -> buffer -> draw
@@ -42,14 +44,17 @@ def update(frame):
             buf_x.append(x)
             buf_y.append(y)
             buf_z.append(z)
+
+            mag = (x**2 + y**2 + z**2) ** 0.5
+            buf_mag.append(mag)
         
     line_x.set_data(range(len(buf_x)), buf_x)
     line_y.set_data(range(len(buf_y)), buf_y)
     line_z.set_data(range(len(buf_z)), buf_z)
 
     # Only print tremor piece on screen once per second using this if-statement
-    if frame % 20 == 0 and len(buf_z) >= 100:
-        tremor_hz = analyze_tremor(list(buf_z), sample_rate)
+    if frame % 20 == 0 and len(buf_mag) >= 100:
+        tremor_hz = analyze_tremor(list(buf_mag), sample_rate)
         print(f"Tremor frequency: {tremor_hz:.2f} Hz")
         
     return line_x, line_y, line_z
