@@ -21,8 +21,13 @@ def analyze_tremor(data, sample_rate):
     magnitudes = np.abs(np.fft.rfft(data))  # how long is each wiggle-speed?
     freqs = np.fft.rfftfreq(len(data), d=1/sample_rate)  # computes division for every slot and hands back list (Hz)
     peak_index = np.argmax(magnitudes[1:]) + 1  # finding loudest slot, skipping slot 0
+    peak_strength = magnitudes[peak_index]
+
+    if peak_strength < 2.0:
+        return None, peak_strength
+    
     dominant_hz = freqs[peak_index]
-    return dominant_hz
+    return dominant_hz, peak_strength
 
 # result = analyze_tremor(fake_signal, sample_rate)
 # print(f"Detected frequency: {result} Hz")

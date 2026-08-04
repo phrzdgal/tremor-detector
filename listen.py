@@ -37,7 +37,7 @@ ax_plot.legend()
 # --- the callback ---
 def update(frame):
     while ser.in_waiting:
-        raw = ser.readline().decode().strip()
+        raw = ser.readline().decode(errors='replace').strip()
         result = parse_line(raw)
         if result is not None:
             x, y, z = result
@@ -54,18 +54,19 @@ def update(frame):
 
     # Only print tremor piece on screen once per second using this if-statement
     if frame % 20 == 0 and len(buf_mag) >= 100:
-        tremor_hz = analyze_tremor(list(buf_mag), sample_rate)
-
-        if 8 <= tremor_hz <= 12:
-            label = "physiological range"
-        elif 4 <= tremor_hz <= 6:
-            label = "possible Parkinsonian range"
-        elif 4 <= tremor_hz <= 9:
-            label = "possible essential tremor range"
+        tremor_hz, strength = analyze_tremor(list(buf_mag), sample_rate)
+        if tremor_hz is None:
+            print(f"No significant motion detected (strength: {strength:.1f})")
         else:
-            label = "outside typical tremor bands"
-
-        print(f"Tremor frequency: {tremor_hz:.2f} Hz ({label})")
+            if 8 <= tremor_hz <= 12:
+                label = "physiological range"
+            elif 4 <= tremor_hz <= 6:
+                label = "possible Parkinsonian range"
+            elif 4 <= tremor_hz <= 9:
+                label = "possible essential tremor range"
+            else:
+                label = "outside typical tremor bands"
+            print(f"Tremor frequency: {tremor_hz:.2f} Hz ({strength:.1f})")
         
     return line_x, line_y, line_z
 
